@@ -14,11 +14,22 @@ import type { ModelItem } from "@/types/wizard";
 
 const CORS_PROXY = import.meta.env.VITE_CORS_PROXY || "";
 
-/** 通过 OpenAI SDK 从网关拉取模型列表 */
-export async function fetchRemoteModels(baseUrl: string, apiKey: string): Promise<ModelItem[]> {
+/** 通过 OpenAI SDK 从网关拉取模型列表，localNetworkDirect 为 true 时绕过 CORS 代理 */
+export async function fetchRemoteModels(
+	baseUrl: string,
+	apiKey: string,
+	localNetworkDirect: boolean
+): Promise<ModelItem[]> {
+	const normalizedBaseUrl = normalizeSdkBaseUrl(baseUrl);
+	// 开启直连时直接请求用户填写的网关；关闭时保留现有代理行为。
+	const baseURL =
+		localNetworkDirect || !CORS_PROXY
+			? normalizedBaseUrl
+			: `${CORS_PROXY}?url=${encodeURIComponent(normalizedBaseUrl)}`;
+
 	const client = new OpenAI({
 		apiKey,
-		baseURL: `${CORS_PROXY}?url=${encodeURIComponent(normalizeSdkBaseUrl(baseUrl))}`,
+		baseURL,
 		dangerouslyAllowBrowser: true
 	});
 
@@ -39,12 +50,16 @@ export async function fetchRemoteModels(baseUrl: string, apiKey: string): Promis
 	return models.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** 将获取模型时的错误转换为可读提示 */
-export function describeFetchError(error: unknown): string {
+/** 将获取模型时的错误转换为可读提示（localNetworkDirect 为开启状态） */
+export function describeFetchError(error: unknown, localNetworkDirect = false): string {
 	if (error instanceof OpenAI.APIError) {
 		return error.message || `请求失败（${error.status ?? "unknown"}）`;
 	}
 	if (error instanceof TypeError) {
+		if (localNetworkDirect) {
+			return "直连请求被浏览器拦截。请确认目标服务可访问、允许浏览器跨域（CORS），"
+				+ "HTTPS 页面访问 HTTP 本地服务未受混合内容限制，且防火墙 / 证书 / 系统代理未阻止访问。";
+		}
 		return "请求被浏览器拦截，可能是跨域（CORS）问题。请改用预设模型，或让网关允许浏览器访问。";
 	}
 	if (error instanceof Error) {

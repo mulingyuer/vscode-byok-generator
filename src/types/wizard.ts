@@ -55,6 +55,8 @@ export interface ModelPreset {
 	thinking: boolean;
 	/** 支持的推理级别列表 */
 	supportsReasoningEffort?: string[];
+	/** 模型不指定时使用的推理档位，仅在支持 reasoning 时生效 */
+	defaultReasoningEffort?: string;
 	/** API 协议类型 */
 	apiType?: ApiType;
 	/** 模型 ID 匹配模式 */

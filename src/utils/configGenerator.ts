@@ -81,16 +81,29 @@ function buildModelConfig(model: ModelItem, baseUrl: string): GeneratedModelConf
 	return config;
 }
 
-/** 从预设的推理档位推导默认 reasoningEffort：优先 medium，其次 high，否则取最后一档 */
-function resolveDefaultReasoningEffort(supportsReasoningEffort: string[]): string {
-	if (supportsReasoningEffort.includes("medium")) {
+/** 从预设推导默认 reasoningEffort：优先预设默认档位，否则 medium > high > 最后一档 */
+function resolveDefaultReasoningEffort(preset: {
+	supportsReasoningEffort?: string[];
+	defaultReasoningEffort?: string;
+}): string | undefined {
+	const supported = preset.supportsReasoningEffort;
+	if (!supported?.length) {
+		return undefined;
+	}
+
+	if (
+		preset.defaultReasoningEffort &&
+		supported.includes(preset.defaultReasoningEffort)
+	) {
+		return preset.defaultReasoningEffort;
+	}
+	if (supported.includes("medium")) {
 		return "medium";
 	}
-	if (supportsReasoningEffort.includes("high")) {
+	if (supported.includes("high")) {
 		return "high";
 	}
-	// 调用处已保证数组非空
-	return supportsReasoningEffort[supportsReasoningEffort.length - 1]!;
+	return supported[supported.length - 1];
 }
 
 /** 为支持 reasoning 的模型自动生成默认 settings */
@@ -102,10 +115,13 @@ function generateDefaultSettings(
 
 	for (const model of models) {
 		const preset = matchPreset(model.id);
-		if (preset?.thinking && preset.supportsReasoningEffort?.length) {
-			settings[model.id] = {
-				reasoningEffort: resolveDefaultReasoningEffort(preset.supportsReasoningEffort)
-			};
+		if (!preset?.thinking) {
+			continue;
+		}
+
+		const reasoningEffort = resolveDefaultReasoningEffort(preset);
+		if (reasoningEffort) {
+			settings[model.id] = { reasoningEffort };
 			hasSettings = true;
 		}
 	}

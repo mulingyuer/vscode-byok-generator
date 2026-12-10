@@ -1,7 +1,7 @@
 <!--
  * @Author: mulingyuer
  * @Date: 2026-08-19 15:09:41
- * @LastEditTime: 2026-08-21 10:17:07
+ * @LastEditTime: 2026-12-10 11:02:35
  * @LastEditors: mulingyuer
  * @Description: 凭证表单（分组名称 / BaseUrl / ApiKey），暴露 validate 供父组件触发生成
  * @FilePath: \vscode-byok-generator\src\components\CredentialsForm.vue
@@ -54,22 +54,35 @@
 				</n-input>
 			</n-form-item>
 
-			<div class="cache-switch">
+			<n-form-item
+				class="switch-form-item"
+				label="记住凭证（仅保存在本地浏览器）"
+				:show-feedback="true"
+			>
 				<n-switch
 					:value="store.credentialsCacheEnabled"
 					size="small"
 					@update:value="handleCacheToggle"
 				/>
-				<span class="cache-switch-label">
-					记住凭证（仅保存在本地浏览器）【每次调试都要重新输，好烦的，搞这个省点事】
-				</span>
-			</div>
-		</n-form>
+				<template #feedback>
+					ApiKey 仅在浏览器本地使用，不会上传至任何服务器。生成配置时会写成 ${input:...}
+					变量。开启「记住凭证」后 ApiKey 将以明文存储在浏览器 localStorage
+					中，公共设备上请谨慎开启。
+				</template>
+			</n-form-item>
 
-		<p class="hint">
-			ApiKey 仅在浏览器本地使用，不会上传至任何服务器。生成配置时会写成 ${input:...}
-			变量。开启「记住凭证」后 ApiKey 将以明文存储在浏览器 localStorage 中，公共设备上请谨慎开启。
-		</p>
+			<n-form-item class="switch-form-item" label="网络直连" :show-feedback="true">
+				<n-switch
+					:value="store.localNetworkDirect"
+					size="small"
+					@update:value="handleLocalNetworkDirectToggle"
+				/>
+				<template #feedback>
+					开启后，获取模型列表时直接请求 BaseUrl，不使用 CORS 代理；该开关不影响生成后的 VS Code
+					配置。
+				</template>
+			</n-form-item>
+		</n-form>
 	</div>
 </template>
 
@@ -110,7 +123,7 @@ const rules: FormRules = {
 			trigger: ["blur", "input"]
 		},
 		{
-			validator(_rule, value: string) {
+			validator(_rule: any, value: string) {
 				if (!value || isValidHttpUrl(value)) {
 					return true;
 				}
@@ -178,6 +191,16 @@ function handleCacheToggle(enabled: boolean) {
 	}
 }
 
+/** 切换本地网络直连开关：读写 localStorage，仅影响模型拉取地址 */
+function handleLocalNetworkDirectToggle(enabled: boolean) {
+	store.localNetworkDirect = enabled;
+	try {
+		localStorage.setItem("byok:local-network-direct", String(enabled));
+	} catch {
+		// localStorage 不可用时仅保留当前内存状态
+	}
+}
+
 // 供父组件在点击"生成"时统一触发校验
 defineExpose({
 	validate: () => formRef.value?.validate()
@@ -197,8 +220,21 @@ defineExpose({
 	color: var(--n-text-color-1);
 }
 
-.field-hint,
-.hint {
+:deep(.switch-form-item) {
+	margin-bottom: 12px;
+}
+
+:deep(.switch-form-item .n-form-item-feedback-wrapper) {
+	margin-top: 4px;
+}
+
+:deep(.switch-form-item .n-form-item-feedback) {
+	color: var(--n-text-color-3, #8b8b8b);
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.field-hint {
 	margin: -8px 0 8px;
 	color: var(--n-text-color-3, #8b8b8b);
 	font-size: 12px;
@@ -209,20 +245,5 @@ defineExpose({
 :deep(.masked-input) {
 	-webkit-text-security: disc;
 	text-security: disc;
-}
-
-.cache-switch {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.cache-switch-label {
-	font-size: 13px;
-	color: var(--n-text-color-2);
-}
-
-.hint {
-	margin: 0;
 }
 </style>

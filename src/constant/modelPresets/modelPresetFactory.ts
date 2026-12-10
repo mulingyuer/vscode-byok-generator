@@ -126,6 +126,7 @@ export function preset(
 		vision: options.vision,
 		thinking: options.thinking,
 		supportsReasoningEffort: options.supportsReasoningEffort,
+		defaultReasoningEffort: options.defaultReasoningEffort,
 		apiType: options.apiType
 	};
 }

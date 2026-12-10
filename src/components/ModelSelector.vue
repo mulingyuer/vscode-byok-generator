@@ -107,12 +107,12 @@ const keyword = ref("");
 const loading = ref(false);
 const fetchError = ref("");
 
-/** 自动获取的模型列表缓存，key 为 baseUrl + apiKey，避免 tab 切换时重复请求 */
+/** 自动获取的模型列表缓存，key 为 baseUrl + apiKey + 直连状态，避免 tab 切换时重复请求 */
 const autoModelsCache = new Map<string, ModelItem[]>();
 
-/** 生成自动获取缓存的 key */
+/** 生成自动获取缓存的 key（包含直连状态，切换开关后不复用旧模式结果） */
 function autoCacheKey() {
-	return `${store.baseUrl}::${store.apiKey}`;
+	return `${store.baseUrl}::${store.apiKey}::${store.localNetworkDirect ? "direct" : "proxy"}`;
 }
 
 /** 按关键词过滤模型 */
@@ -176,7 +176,7 @@ async function handleFetch() {
 	loading.value = true;
 	fetchError.value = "";
 	try {
-		const models = await fetchRemoteModels(store.baseUrl, store.apiKey);
+		const models = await fetchRemoteModels(store.baseUrl, store.apiKey, store.localNetworkDirect);
 		autoModelsCache.set(autoCacheKey(), models);
 		store.availableModels = models;
 		store.selectedModelIds = store.selectedModelIds.filter((id) =>
@@ -188,7 +188,7 @@ async function handleFetch() {
 			message.success(`已获取 ${models.length} 个模型`);
 		}
 	} catch (error) {
-		fetchError.value = describeFetchError(error);
+		fetchError.value = describeFetchError(error, store.localNetworkDirect);
 		store.availableModels = [];
 	} finally {
 		loading.value = false;

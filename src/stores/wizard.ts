@@ -13,13 +13,25 @@ import type { ApiType, FetchMode, ModelItem, OutputMode } from "@/types/wizard";
 const CREDENTIALS_STORAGE_KEY = "byok:credentials";
 /** 凭证缓存开关 localStorage key */
 const CREDENTIALS_ENABLED_STORAGE_KEY = "byok:credentials-enabled";
+/** 本地网络直连开关 localStorage key */
+const LOCAL_NETWORK_DIRECT_STORAGE_KEY = "byok:local-network-direct";
 
-/** 读取开关初始值（默认开启） */
+/** 读取凭证缓存开关初始值（默认开启） */
 function readCredentialsCacheEnabled(): boolean {
 	try {
 		return localStorage.getItem(CREDENTIALS_ENABLED_STORAGE_KEY) !== "false";
 	} catch {
 		return true;
+	}
+}
+
+/** 读取本地网络直连开关初始值（默认关闭） */
+function readLocalNetworkDirect(): boolean {
+	try {
+		return localStorage.getItem(LOCAL_NETWORK_DIRECT_STORAGE_KEY) === "true";
+	} catch {
+		// localStorage 不可用时使用关闭状态
+		return false;
 	}
 }
 
@@ -32,6 +44,8 @@ export const useWizardStore = defineStore("wizard", () => {
 	const apiKey = ref("");
 	/** 凭证本地缓存开关（默认开启，开关状态本身也持久化） */
 	const credentialsCacheEnabled = ref(readCredentialsCacheEnabled());
+	/** 模型拉取是否直连用户填写的 BaseUrl（默认关闭，保持代理行为） */
+	const localNetworkDirect = ref(readLocalNetworkDirect());
 	/** 模型获取方式 */
 	const fetchMode = ref<FetchMode>("auto");
 	/** 可选模型列表 */
@@ -148,6 +162,12 @@ export const useWizardStore = defineStore("wizard", () => {
 		apiType.value = "chat-completions";
 		outputMode.value = "full";
 		modelSettings.value = "";
+		localNetworkDirect.value = false;
+		try {
+			localStorage.setItem(LOCAL_NETWORK_DIRECT_STORAGE_KEY, "false");
+		} catch {
+			// localStorage 不可用时仅保留内存状态
+		}
 		if (credentialsCacheEnabled.value) {
 			clearCredentials();
 		}
@@ -158,6 +178,7 @@ export const useWizardStore = defineStore("wizard", () => {
 		baseUrl,
 		apiKey,
 		credentialsCacheEnabled,
+		localNetworkDirect,
 		fetchMode,
 		availableModels,
 		selectedModelIds,

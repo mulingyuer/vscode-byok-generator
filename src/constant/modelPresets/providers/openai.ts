@@ -44,6 +44,17 @@ export const OPENAI_PRESETS: ModelPreset[] = [
 		supportsReasoningEffort: OPENAI_REASONING_WITH_NONE_MAX,
 		patterns: ["gpt-6-sol", "gpt6sol", "gpt-6sol"]
 	}),
+	// 官方：1,050,000 上下文，最大输入 922,000，128K 输出；effort 不含 none/minimal
+	preset("openai", "gpt-6.3-astra", "GPT-6.3 Astra", {
+		maxInputTokens: 922000,
+		maxOutputTokens: 128000,
+		contextWindow: 1050000,
+		toolCalling: true,
+		vision: true,
+		thinking: true,
+		supportsReasoningEffort: OPENAI_REASONING_NO_NONE,
+		patterns: ["gpt-6.3-astra", "gpt63astra", "gpt-6.3astra"]
+	}),
 	preset("openai", "gpt-6-astra", "GPT-6 Astra", {
 		maxInputTokens: 922000,
 		maxOutputTokens: 128000,

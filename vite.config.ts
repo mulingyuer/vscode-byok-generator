@@ -39,7 +39,9 @@ export default defineConfig(({ mode }) => {
 			}
 		},
 		server: {
-			host: true
+			host: true,
+			// 5173 等端口可能被 Windows（Hyper-V/WinNAT）保留而触发 EACCES，默认改用保留区间外的端口
+			port: Number(process.env.PORT) || 6173
 		}
 	};
 });

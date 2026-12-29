@@ -33,8 +33,9 @@ export const DOUBAO_PRESETS: ModelPreset[] = [
 	}),
 	preset("doubao", "doubao-seed-2-1-pro-260628", "Doubao Seed 2.1 Pro", {
 		// 官方：256K 上下文，最大输入 256K，最大输出 256K，支持深度思考/多模态理解/工具调用
+		// 注意：VS Code 会从 contextWindow 中预留 maxOutputTokens，必须小于上下文窗口，故不取官方上限
 		maxInputTokens: 256000,
-		maxOutputTokens: 256000,
+		maxOutputTokens: 128000,
 		contextWindow: 256000,
 		toolCalling: true,
 		vision: true,
@@ -49,8 +50,9 @@ export const DOUBAO_PRESETS: ModelPreset[] = [
 	}),
 	preset("doubao", "doubao-seed-2-1-turbo-260628", "Doubao Seed 2.1 Turbo", {
 		// 官方：256K 上下文，最大输入 256K，最大输出 256K，支持深度思考/多模态理解/工具调用
+		// 注意：VS Code 会从 contextWindow 中预留 maxOutputTokens，必须小于上下文窗口，故不取官方上限
 		maxInputTokens: 256000,
-		maxOutputTokens: 256000,
+		maxOutputTokens: 128000,
 		contextWindow: 256000,
 		toolCalling: true,
 		vision: true,

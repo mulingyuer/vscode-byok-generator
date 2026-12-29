@@ -18,9 +18,10 @@ import {
 // TODO: kimi-k2.x 各模型 maxOutputTokens 官方未逐项公布，当前为保守值 8192，待官方文档补充后更新
 export const MOONSHOT_PRESETS: ModelPreset[] = [
 	// 官方：1,048,576 上下文，最大输入/输出均 1M；thinking 可调且可关闭，effort low/high/max（默认 max）；文本/图片/视频输入，工具调用
+	// 注意：VS Code 会从 contextWindow 中预留 maxOutputTokens，必须小于上下文窗口，故不取官方上限
 	preset("moonshot", "kimi-k2.8", "Kimi K2.8", {
 		maxInputTokens: 1048576,
-		maxOutputTokens: 1048576,
+		maxOutputTokens: 131072,
 		contextWindow: 1048576,
 		toolCalling: true,
 		vision: true,
@@ -29,9 +30,10 @@ export const MOONSHOT_PRESETS: ModelPreset[] = [
 		patterns: ["kimi-k2.8", "kimik28", "kimi-k2-8"]
 	}),
 	// 官方：1M 上下文，thinking 常开不可关，reasoning_effort 支持五档（默认 max）；temperature/top_p 固定 1.0/0.95
+	// max_completion_tokens 默认 131072（可调至 1048576，但会占满上下文预算，故取默认值）
 	preset("moonshot", "kimi-k3.2-flash", "Kimi K3.2 Flash", {
 		maxInputTokens: 1000000,
-		maxOutputTokens: 1048576,
+		maxOutputTokens: 131072,
 		contextWindow: 1000000,
 		toolCalling: true,
 		vision: true,

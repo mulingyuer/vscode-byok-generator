@@ -8,7 +8,12 @@
  * 怎么可能会有bug！！！
  */
 import type { ModelPreset } from "@/types/wizard";
-import { MOONSHOT_K3_REASONING, STANDARD_REASONING, preset } from "../modelPresetFactory";
+import {
+	MOONSHOT_K32_FLASH_REASONING,
+	MOONSHOT_K3_REASONING,
+	STANDARD_REASONING,
+	preset
+} from "../modelPresetFactory";
 
 // TODO: kimi-k2.x 各模型 maxOutputTokens 官方未逐项公布，当前为保守值 8192，待官方文档补充后更新
 export const MOONSHOT_PRESETS: ModelPreset[] = [
@@ -22,6 +27,19 @@ export const MOONSHOT_PRESETS: ModelPreset[] = [
 		thinking: true,
 		supportsReasoningEffort: MOONSHOT_K3_REASONING,
 		patterns: ["kimi-k2.8", "kimik28", "kimi-k2-8"]
+	}),
+	// 官方：1M 上下文，thinking 常开不可关，reasoning_effort 支持五档（默认 max）；temperature/top_p 固定 1.0/0.95
+	preset("moonshot", "kimi-k3.2-flash", "Kimi K3.2 Flash", {
+		maxInputTokens: 1000000,
+		maxOutputTokens: 1048576,
+		contextWindow: 1000000,
+		toolCalling: true,
+		vision: true,
+		thinking: true,
+		supportsReasoningEffort: MOONSHOT_K32_FLASH_REASONING,
+		defaultReasoningEffort: "max",
+		apiType: "chat-completions",
+		patterns: ["kimi-k3.2-flash", "kimik32flash", "kimi-k3-2-flash", "kimi-k3.2-flash-highspeed"]
 	}),
 	preset("moonshot", "kimi-k3.1-pro", "Kimi K3.1 Pro", {
 		// 官方：1M 上下文（需高阶套餐），thinking 常开不可关，effort low/high/max（默认 max）；temperature/top_p 固定 1.0/0.95

@@ -13,6 +13,7 @@ import type {
 	DeepSeekReasoningEffort,
 	GoogleReasoningEffort,
 	MiniMaxReasoningEffort,
+	MoonshotK32FlashReasoningEffort,
 	MoonshotReasoningEffort,
 	OpenAIReasoningEffort,
 	GoogleReasoningEffortWithXHigh,
@@ -90,8 +91,17 @@ export const DEEPSEEK_REASONING: DeepSeekReasoningEffort[] = ["low", "high", "ma
 /** 智谱 GLM-5.3 档位（无 medium） */
 export const ZHIPU_GLM53_REASONING: ZhipuReasoningEffort[] = ["low", "high", "max"];
 
-/** 月之暗面 Kimi k3 档位（无 medium） */
+/** 月之暗面 Kimi K3 / K3.1 档位（无 medium） */
 export const MOONSHOT_K3_REASONING: MoonshotReasoningEffort[] = ["low", "high", "max"];
+
+/** 月之暗面 Kimi K3.2 Flash 档位（官方五档） */
+export const MOONSHOT_K32_FLASH_REASONING: MoonshotK32FlashReasoningEffort[] = [
+	"low",
+	"medium",
+	"high",
+	"xhigh",
+	"max"
+];
 
 /** MiniMax M3.1 Flash 五档（默认 max） */
 export const MINIMAX_M31_FLASH_REASONING: MiniMaxReasoningEffort[] = [

@@ -36,8 +36,16 @@ export type DeepSeekReasoningEffort = "low" | "high" | "max";
 /** 智谱 GLM 推理等级（5.3 仅 low/high/max） */
 export type ZhipuReasoningEffort = "low" | "high" | "max";
 
-/** 月之暗面 Kimi 推理等级（k3 仅 low/high/max） */
+/** 月之暗面 Kimi K3 / K3.1 推理等级（仅 low/high/max） */
 export type MoonshotReasoningEffort = "low" | "high" | "max";
+
+/** 月之暗面 Kimi K3.2 Flash 推理等级（官方五档） */
+export type MoonshotK32FlashReasoningEffort =
+	| "low"
+	| "medium"
+	| "high"
+	| "xhigh"
+	| "max";
 
 /** MiniMax 推理等级（M3.1 Flash 五档，含 xhigh/max） */
 export type MiniMaxReasoningEffort = "low" | "medium" | "high" | "xhigh" | "max";

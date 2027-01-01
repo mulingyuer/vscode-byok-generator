@@ -31,5 +31,21 @@ export const MEITUAN_PRESETS: ModelPreset[] = [
 		vision: false,
 		thinking: false,
 		patterns: ["longcat-2.5", "longcat25", "longcat-2.5-preview"]
+	}),
+	preset("meituan", "LongCat-2.6-Flash-Preview", "LongCat 2.6 Flash Preview", {
+		// 官方：1M 上下文，256K 最大输出，支持工具、视觉和思考模式
+		maxInputTokens: 1000000,
+		maxOutputTokens: 262144,
+		contextWindow: 1000000,
+		toolCalling: true,
+		vision: true,
+		thinking: true,
+		patterns: [
+			"LongCat-2.6-Flash-Preview",
+			"longcat-2.6-flash-preview",
+			"longcat26flashpreview",
+			"longcat-2.6-flash",
+			"longcat26flash"
+		]
 	})
 ];

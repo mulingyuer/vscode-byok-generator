@@ -13,7 +13,7 @@ import type { ModelPreset } from "@/types/wizard";
 
 /** 规范化模型 ID（移除厂商命名空间、小写并去除分隔符） */
 export function normalizeId(id: string): string {
-	const modelId = id.split("/").pop() ?? "";
+	const modelId = (id.split("/").pop() ?? "").replace(/[:@][a-z0-9._-]+$/i, "");
 	return modelId.toLowerCase().replace(/[-_.\s]+/g, "");
 }
 
